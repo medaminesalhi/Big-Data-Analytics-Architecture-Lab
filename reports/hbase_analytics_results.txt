@@ -1,0 +1,242 @@
+HBASE SSH ANALYTICS
+Records read from HBase: 2000
+
+====================================================================
+Q1: All log entries
+COUNT: 2000
+1210065546_000001 | Dec 10 06:55:46 | DNS_WARNING | user=webmaster | ip=173.234.31.186
+  Dec 10 06:55:46 LabSZ sshd[24200]: reverse mapping checking getaddrinfo for ns.marryaldkfaczcz.com [173.234.31.186] failed - POSSIBLE BREAK-IN ATTEMPT!
+1210065546_000002 | Dec 10 06:55:46 | INVALID_USER | user=webmaster | ip=173.234.31.186
+  Dec 10 06:55:46 LabSZ sshd[24200]: Invalid user webmaster from 173.234.31.186
+1210065546_000003 | Dec 10 06:55:46 | OTHER | user=webmaster | ip=173.234.31.186
+  Dec 10 06:55:46 LabSZ sshd[24200]: input_userauth_request: invalid user webmaster [preauth]
+... 1997 additional matches
+
+====================================================================
+Q2: Specific Row Key
+COUNT: 1
+1210072752_000035 | Dec 10 07:27:52 | FAILED_PASSWORD | user=root | ip=112.95.230.3
+  Dec 10 07:27:52 LabSZ sshd[24235]: Failed password for root from 112.95.230.3 port 45378 ssh2
+
+====================================================================
+Q3: Successful logins
+COUNT: 1
+1210093220_000956 | Dec 10 09:32:20 | SUCCESS | user=fztu | ip=119.137.62.142
+  Dec 10 09:32:20 LabSZ sshd[24680]: Accepted password for fztu from 119.137.62.142 port 49116 ssh2
+
+====================================================================
+Q4: Failed password log entries
+COUNT: 520
+1210065548_000006 | Dec 10 06:55:48 | FAILED_PASSWORD | user=webmaster | ip=173.234.31.186
+  Dec 10 06:55:48 LabSZ sshd[24200]: Failed password for invalid user webmaster from 173.234.31.186 port 38926 ssh2
+1210070745_000013 | Dec 10 07:07:45 | FAILED_PASSWORD | user=test9 | ip=52.80.34.196
+  Dec 10 07:07:45 LabSZ sshd[24206]: Failed password for invalid user test9 from 52.80.34.196 port 36060 ssh2
+1210070830_000020 | Dec 10 07:08:30 | FAILED_PASSWORD | user=webmaster | ip=173.234.31.186
+  Dec 10 07:08:30 LabSZ sshd[24208]: Failed password for invalid user webmaster from 173.234.31.186 port 39257 ssh2
+1210071144_000026 | Dec 10 07:11:44 | FAILED_PASSWORD | user=chen | ip=202.100.179.208
+  Dec 10 07:11:44 LabSZ sshd[24224]: Failed password for invalid user chen from 202.100.179.208 port 32484 ssh2
+1210071343_000029 | Dec 10 07:13:43 | FAILED_PASSWORD | user=root | ip=5.36.59.76
+  Dec 10 07:13:43 LabSZ sshd[24227]: Failed password for root from 5.36.59.76 port 42393 ssh2
+1210071356_000030 | Dec 10 07:13:56 | FAILED_PASSWORD | user=root | ip=5.36.59.76
+  Dec 10 07:13:56 LabSZ sshd[24227]: message repeated 5 times: [ Failed password for root from 5.36.59.76 port 42393 ssh2]
+1210072752_000035 | Dec 10 07:27:52 | FAILED_PASSWORD | user=root | ip=112.95.230.3
+  Dec 10 07:27:52 LabSZ sshd[24235]: Failed password for root from 112.95.230.3 port 45378 ssh2
+1210072755_000038 | Dec 10 07:27:55 | FAILED_PASSWORD | user=root | ip=112.95.230.3
+  Dec 10 07:27:55 LabSZ sshd[24237]: Failed password for root from 112.95.230.3 port 47068 ssh2
+1210072758_000041 | Dec 10 07:27:58 | FAILED_PASSWORD | user=root | ip=112.95.230.3
+  Dec 10 07:27:58 LabSZ sshd[24239]: Failed password for root from 112.95.230.3 port 49188 ssh2
+1210072800_000044 | Dec 10 07:28:00 | FAILED_PASSWORD | user=root | ip=112.95.230.3
+  Dec 10 07:28:00 LabSZ sshd[24241]: Failed password for root from 112.95.230.3 port 50999 ssh2
+1210072803_000047 | Dec 10 07:28:03 | FAILED_PASSWORD | user=root | ip=112.95.230.3
+  Dec 10 07:28:03 LabSZ sshd[24243]: Failed password for root from 112.95.230.3 port 52660 ssh2
+1210072805_000053 | Dec 10 07:28:05 | FAILED_PASSWORD | user=pgadmin | ip=112.95.230.3
+  Dec 10 07:28:05 LabSZ sshd[24245]: Failed password for invalid user pgadmin from 112.95.230.3 port 54087 ssh2
+1210072808_000056 | Dec 10 07:28:08 | FAILED_PASSWORD | user=root | ip=112.95.230.3
+  Dec 10 07:28:08 LabSZ sshd[24247]: Failed password for root from 112.95.230.3 port 55618 ssh2
+1210072810_000059 | Dec 10 07:28:10 | FAILED_PASSWORD | user=root | ip=112.95.230.3
+  Dec 10 07:28:10 LabSZ sshd[24249]: Failed password for root from 112.95.230.3 port 57138 ssh2
+1210072812_000062 | Dec 10 07:28:12 | FAILED_PASSWORD | user=root | ip=112.95.230.3
+  Dec 10 07:28:12 LabSZ sshd[24251]: Failed password for root from 112.95.230.3 port 58304 ssh2
+... 505 additional matches
+
+====================================================================
+Q5: Events from IP 187.141.143.180
+COUNT: 407
+1210091246_000517 | Dec 10 09:12:46 | DNS_WARNING | user=root | ip=187.141.143.180
+  Dec 10 09:12:46 LabSZ sshd[24503]: reverse mapping checking getaddrinfo for customer-187-141-143-180-sta.uninet-ide.com.mx [187.141.143.180] failed - POSSIBLE BREAK-IN ATTEMPT!
+1210091246_000518 | Dec 10 09:12:46 | AUTH_FAILURE | user=root | ip=187.141.143.180
+  Dec 10 09:12:46 LabSZ sshd[24503]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=187.141.143.180  user=root
+1210091248_000519 | Dec 10 09:12:48 | FAILED_PASSWORD | user=root | ip=187.141.143.180
+  Dec 10 09:12:48 LabSZ sshd[24503]: Failed password for root from 187.141.143.180 port 33314 ssh2
+1210091248_000520 | Dec 10 09:12:48 | DISCONNECT | user=root | ip=187.141.143.180
+  Dec 10 09:12:48 LabSZ sshd[24503]: Received disconnect from 187.141.143.180: 11: Bye Bye [preauth]
+1210091251_000521 | Dec 10 09:12:51 | DNS_WARNING | user=root | ip=187.141.143.180
+  Dec 10 09:12:51 LabSZ sshd[24505]: reverse mapping checking getaddrinfo for customer-187-141-143-180-sta.uninet-ide.com.mx [187.141.143.180] failed - POSSIBLE BREAK-IN ATTEMPT!
+1210091251_000522 | Dec 10 09:12:51 | AUTH_FAILURE | user=root | ip=187.141.143.180
+  Dec 10 09:12:51 LabSZ sshd[24505]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=187.141.143.180  user=root
+1210091253_000523 | Dec 10 09:12:53 | FAILED_PASSWORD | user=root | ip=187.141.143.180
+  Dec 10 09:12:53 LabSZ sshd[24505]: Failed password for root from 187.141.143.180 port 34508 ssh2
+1210091254_000524 | Dec 10 09:12:54 | DISCONNECT | user=root | ip=187.141.143.180
+  Dec 10 09:12:54 LabSZ sshd[24505]: Received disconnect from 187.141.143.180: 11: Bye Bye [preauth]
+1210091257_000529 | Dec 10 09:12:57 | DNS_WARNING | user=root | ip=187.141.143.180
+  Dec 10 09:12:57 LabSZ sshd[24507]: reverse mapping checking getaddrinfo for customer-187-141-143-180-sta.uninet-ide.com.mx [187.141.143.180] failed - POSSIBLE BREAK-IN ATTEMPT!
+1210091257_000530 | Dec 10 09:12:57 | AUTH_FAILURE | user=root | ip=187.141.143.180
+  Dec 10 09:12:57 LabSZ sshd[24507]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=187.141.143.180  user=root
+1210091259_000532 | Dec 10 09:12:59 | FAILED_PASSWORD | user=root | ip=187.141.143.180
+  Dec 10 09:12:59 LabSZ sshd[24507]: Failed password for root from 187.141.143.180 port 35685 ssh2
+1210091259_000533 | Dec 10 09:12:59 | DISCONNECT | user=root | ip=187.141.143.180
+  Dec 10 09:12:59 LabSZ sshd[24507]: Received disconnect from 187.141.143.180: 11: Bye Bye [preauth]
+1210091303_000534 | Dec 10 09:13:03 | DNS_WARNING | user=root | ip=187.141.143.180
+  Dec 10 09:13:03 LabSZ sshd[24509]: reverse mapping checking getaddrinfo for customer-187-141-143-180-sta.uninet-ide.com.mx [187.141.143.180] failed - POSSIBLE BREAK-IN ATTEMPT!
+1210091303_000535 | Dec 10 09:13:03 | AUTH_FAILURE | user=root | ip=187.141.143.180
+  Dec 10 09:13:03 LabSZ sshd[24509]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=187.141.143.180  user=root
+1210091305_000537 | Dec 10 09:13:05 | FAILED_PASSWORD | user=root | ip=187.141.143.180
+  Dec 10 09:13:05 LabSZ sshd[24509]: Failed password for root from 187.141.143.180 port 36902 ssh2
+... 392 additional matches
+
+====================================================================
+Q6: Brute-force candidates targeting root
+Rule: >= 5 failed attempts per IP in a 5-minute bucket
+Suspicious IP/time-window pairs: 9
+183.62.140.253 | MMDDHHMM=12101055 | log_rows=133 | attempts=133
+183.62.140.253 | MMDDHHMM=12101100 | log_rows=129 | attempts=129
+187.141.143.180 | MMDDHHMM=12100910 | log_rows=25 | attempts=25
+112.95.230.3 | MMDDHHMM=12100725 | log_rows=24 | attempts=24
+187.141.143.180 | MMDDHHMM=12100915 | log_rows=21 | attempts=21
+183.62.140.253 | MMDDHHMM=12101050 | log_rows=14 | attempts=14
+123.235.32.19 | MMDDHHMM=12100730 | log_rows=7 | attempts=7
+5.36.59.76 | MMDDHHMM=12100710 | log_rows=2 | attempts=6
+106.5.5.195 | MMDDHHMM=12100835 | log_rows=2 | attempts=6
+
+====================================================================
+Q7: Events associated with guest
+COUNT: 18
+1210082622_000258 | Dec 10 08:26:22 | INVALID_USER | user=guest | ip=5.188.10.180
+  Dec 10 08:26:22 LabSZ sshd[24379]: Invalid user guest from 5.188.10.180
+1210082622_000259 | Dec 10 08:26:22 | OTHER | user=guest | ip=5.188.10.180
+  Dec 10 08:26:22 LabSZ sshd[24379]: input_userauth_request: invalid user guest [preauth]
+1210082622_000260 | Dec 10 08:26:22 | OTHER | user=guest | ip=5.188.10.180
+  Dec 10 08:26:22 LabSZ sshd[24379]: pam_unix(sshd:auth): check pass; user unknown
+1210082622_000261 | Dec 10 08:26:22 | AUTH_FAILURE | user=guest | ip=5.188.10.180
+  Dec 10 08:26:22 LabSZ sshd[24379]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=5.188.10.180 
+1210082624_000262 | Dec 10 08:26:24 | FAILED_PASSWORD | user=guest | ip=5.188.10.180
+  Dec 10 08:26:24 LabSZ sshd[24379]: Failed password for invalid user guest from 5.188.10.180 port 47337 ssh2
+1210082625_000263 | Dec 10 08:26:25 | DISCONNECT | user=guest | ip=5.188.10.180
+  Dec 10 08:26:25 LabSZ sshd[24379]: Connection closed by 5.188.10.180 [preauth]
+1210091201_000421 | Dec 10 09:12:01 | INVALID_USER | user=guest | ip=103.99.0.122
+  Dec 10 09:12:01 LabSZ sshd[24469]: Invalid user guest from 103.99.0.122
+1210091201_000422 | Dec 10 09:12:01 | OTHER | user=guest | ip=103.99.0.122
+  Dec 10 09:12:01 LabSZ sshd[24469]: input_userauth_request: invalid user guest [preauth]
+1210091201_000423 | Dec 10 09:12:01 | OTHER | user=guest | ip=103.99.0.122
+  Dec 10 09:12:01 LabSZ sshd[24469]: pam_unix(sshd:auth): check pass; user unknown
+1210091201_000424 | Dec 10 09:12:01 | AUTH_FAILURE | user=guest | ip=103.99.0.122
+  Dec 10 09:12:01 LabSZ sshd[24469]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=103.99.0.122 
+1210091203_000425 | Dec 10 09:12:03 | FAILED_PASSWORD | user=guest | ip=103.99.0.122
+  Dec 10 09:12:03 LabSZ sshd[24469]: Failed password for invalid user guest from 103.99.0.122 port 63270 ssh2
+1210091203_000426 | Dec 10 09:12:03 | DISCONNECT | user=guest | ip=103.99.0.122
+  Dec 10 09:12:03 LabSZ sshd[24469]: error: Received disconnect from 103.99.0.122: 14: No more user authentication methods available. [preauth]
+... 6 additional matches
+
+====================================================================
+Q8: Session openings for jmzhu
+COUNT: 0
+
+====================================================================
+Q9: Complete history for jmzhu
+COUNT: 0
+
+====================================================================
+Q10: Events Dec 10 09:00-09:59
+COUNT: 676
+1210090446_000295 | Dec 10 09:04:46 | OTHER | user=- | ip=188.132.244.89
+  Dec 10 09:04:46 LabSZ sshd[24414]: Did not receive identification string from 188.132.244.89
+1210090723_000296 | Dec 10 09:07:23 | INVALID_USER | user=0 | ip=185.190.58.151
+  Dec 10 09:07:23 LabSZ sshd[24415]: Invalid user 0 from 185.190.58.151
+1210090723_000297 | Dec 10 09:07:23 | OTHER | user=0 | ip=185.190.58.151
+  Dec 10 09:07:23 LabSZ sshd[24415]: input_userauth_request: invalid user 0 [preauth]
+1210090723_000298 | Dec 10 09:07:23 | FAILED_OTHER | user=0 | ip=185.190.58.151
+  Dec 10 09:07:23 LabSZ sshd[24415]: Failed none for invalid user 0 from 185.190.58.151 port 55495 ssh2
+1210090724_000299 | Dec 10 09:07:24 | DISCONNECT | user=0 | ip=185.190.58.151
+  Dec 10 09:07:24 LabSZ sshd[24415]: Connection closed by 185.190.58.151 [preauth]
+1210090756_000300 | Dec 10 09:07:56 | INVALID_USER | user=123 | ip=185.190.58.151
+  Dec 10 09:07:56 LabSZ sshd[24417]: Invalid user 123 from 185.190.58.151
+1210090756_000301 | Dec 10 09:07:56 | OTHER | user=123 | ip=185.190.58.151
+  Dec 10 09:07:56 LabSZ sshd[24417]: input_userauth_request: invalid user 123 [preauth]
+1210090756_000302 | Dec 10 09:07:56 | OTHER | user=123 | ip=185.190.58.151
+  Dec 10 09:07:56 LabSZ sshd[24417]: pam_unix(sshd:auth): check pass; user unknown
+1210090756_000303 | Dec 10 09:07:56 | AUTH_FAILURE | user=123 | ip=185.190.58.151
+  Dec 10 09:07:56 LabSZ sshd[24417]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=185.190.58.151 
+1210090758_000304 | Dec 10 09:07:58 | FAILED_PASSWORD | user=123 | ip=185.190.58.151
+  Dec 10 09:07:58 LabSZ sshd[24417]: Failed password for invalid user 123 from 185.190.58.151 port 48700 ssh2
+... 666 additional matches
+
+====================================================================
+Q11: Events Dec 10 09:32
+COUNT: 8
+1210093220_000956 | Dec 10 09:32:20 | SUCCESS | user=fztu | ip=119.137.62.142
+  Dec 10 09:32:20 LabSZ sshd[24680]: Accepted password for fztu from 119.137.62.142 port 49116 ssh2
+1210093220_000957 | Dec 10 09:32:20 | SESSION_OPENED | user=fztu | ip=119.137.62.142
+  Dec 10 09:32:20 LabSZ sshd[24680]: pam_unix(sshd:session): session opened for user fztu by (uid=0)
+1210093235_000958 | Dec 10 09:32:35 | INVALID_USER | user=matlab | ip=52.80.34.196
+  Dec 10 09:32:35 LabSZ sshd[24787]: Invalid user matlab from 52.80.34.196
+1210093235_000959 | Dec 10 09:32:35 | OTHER | user=matlab | ip=52.80.34.196
+  Dec 10 09:32:35 LabSZ sshd[24787]: input_userauth_request: invalid user matlab [preauth]
+1210093235_000960 | Dec 10 09:32:35 | OTHER | user=matlab | ip=52.80.34.196
+  Dec 10 09:32:35 LabSZ sshd[24787]: pam_unix(sshd:auth): check pass; user unknown
+1210093235_000961 | Dec 10 09:32:35 | AUTH_FAILURE | user=matlab | ip=52.80.34.196
+  Dec 10 09:32:35 LabSZ sshd[24787]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=ec2-52-80-34-196.cn-north-1.compute.amazonaws.com.cn 
+1210093242_000962 | Dec 10 09:32:42 | FAILED_PASSWORD | user=matlab | ip=52.80.34.196
+  Dec 10 09:32:42 LabSZ sshd[24787]: Failed password for invalid user matlab from 52.80.34.196 port 36060 ssh2
+1210093242_000963 | Dec 10 09:32:42 | DISCONNECT | user=matlab | ip=52.80.34.196
+  Dec 10 09:32:42 LabSZ sshd[24787]: Received disconnect from 52.80.34.196: 11: Bye Bye [preauth]
+
+====================================================================
+Q12: Successful logins 09:30-09:40
+COUNT: 1
+1210093220_000956 | Dec 10 09:32:20 | SUCCESS | user=fztu | ip=119.137.62.142
+  Dec 10 09:32:20 LabSZ sshd[24680]: Accepted password for fztu from 119.137.62.142 port 49116 ssh2
+
+====================================================================
+Q13: Failed root logins from 112.95.230.3
+COUNT: 24
+1210072752_000035 | Dec 10 07:27:52 | FAILED_PASSWORD | user=root | ip=112.95.230.3
+  Dec 10 07:27:52 LabSZ sshd[24235]: Failed password for root from 112.95.230.3 port 45378 ssh2
+1210072755_000038 | Dec 10 07:27:55 | FAILED_PASSWORD | user=root | ip=112.95.230.3
+  Dec 10 07:27:55 LabSZ sshd[24237]: Failed password for root from 112.95.230.3 port 47068 ssh2
+1210072758_000041 | Dec 10 07:27:58 | FAILED_PASSWORD | user=root | ip=112.95.230.3
+  Dec 10 07:27:58 LabSZ sshd[24239]: Failed password for root from 112.95.230.3 port 49188 ssh2
+1210072800_000044 | Dec 10 07:28:00 | FAILED_PASSWORD | user=root | ip=112.95.230.3
+  Dec 10 07:28:00 LabSZ sshd[24241]: Failed password for root from 112.95.230.3 port 50999 ssh2
+1210072803_000047 | Dec 10 07:28:03 | FAILED_PASSWORD | user=root | ip=112.95.230.3
+  Dec 10 07:28:03 LabSZ sshd[24243]: Failed password for root from 112.95.230.3 port 52660 ssh2
+1210072808_000056 | Dec 10 07:28:08 | FAILED_PASSWORD | user=root | ip=112.95.230.3
+  Dec 10 07:28:08 LabSZ sshd[24247]: Failed password for root from 112.95.230.3 port 55618 ssh2
+1210072810_000059 | Dec 10 07:28:10 | FAILED_PASSWORD | user=root | ip=112.95.230.3
+  Dec 10 07:28:10 LabSZ sshd[24249]: Failed password for root from 112.95.230.3 port 57138 ssh2
+1210072812_000062 | Dec 10 07:28:12 | FAILED_PASSWORD | user=root | ip=112.95.230.3
+  Dec 10 07:28:12 LabSZ sshd[24251]: Failed password for root from 112.95.230.3 port 58304 ssh2
+1210072814_000065 | Dec 10 07:28:14 | FAILED_PASSWORD | user=root | ip=112.95.230.3
+  Dec 10 07:28:14 LabSZ sshd[24253]: Failed password for root from 112.95.230.3 port 59849 ssh2
+1210072816_000068 | Dec 10 07:28:16 | FAILED_PASSWORD | user=root | ip=112.95.230.3
+  Dec 10 07:28:16 LabSZ sshd[24255]: Failed password for root from 112.95.230.3 port 32977 ssh2
+1210072818_000071 | Dec 10 07:28:18 | FAILED_PASSWORD | user=root | ip=112.95.230.3
+  Dec 10 07:28:18 LabSZ sshd[24257]: Failed password for root from 112.95.230.3 port 35113 ssh2
+1210072821_000074 | Dec 10 07:28:21 | FAILED_PASSWORD | user=root | ip=112.95.230.3
+  Dec 10 07:28:21 LabSZ sshd[24259]: Failed password for root from 112.95.230.3 port 37035 ssh2
+1210072823_000077 | Dec 10 07:28:23 | FAILED_PASSWORD | user=root | ip=112.95.230.3
+  Dec 10 07:28:23 LabSZ sshd[24261]: Failed password for root from 112.95.230.3 port 39041 ssh2
+1210072825_000080 | Dec 10 07:28:25 | FAILED_PASSWORD | user=root | ip=112.95.230.3
+  Dec 10 07:28:25 LabSZ sshd[24263]: Failed password for root from 112.95.230.3 port 40388 ssh2
+1210072830_000089 | Dec 10 07:28:30 | FAILED_PASSWORD | user=root | ip=112.95.230.3
+  Dec 10 07:28:30 LabSZ sshd[24267]: Failed password for root from 112.95.230.3 port 42881 ssh2
+1210072833_000092 | Dec 10 07:28:33 | FAILED_PASSWORD | user=root | ip=112.95.230.3
+  Dec 10 07:28:33 LabSZ sshd[24269]: Failed password for root from 112.95.230.3 port 43981 ssh2
+1210072835_000095 | Dec 10 07:28:35 | FAILED_PASSWORD | user=root | ip=112.95.230.3
+  Dec 10 07:28:35 LabSZ sshd[24271]: Failed password for root from 112.95.230.3 port 44900 ssh2
+1210072837_000098 | Dec 10 07:28:37 | FAILED_PASSWORD | user=root | ip=112.95.230.3
+  Dec 10 07:28:37 LabSZ sshd[24273]: Failed password for root from 112.95.230.3 port 45699 ssh2
+1210072839_000101 | Dec 10 07:28:39 | FAILED_PASSWORD | user=root | ip=112.95.230.3
+  Dec 10 07:28:39 LabSZ sshd[24275]: Failed password for root from 112.95.230.3 port 46577 ssh2
+1210072842_000104 | Dec 10 07:28:42 | FAILED_PASSWORD | user=root | ip=112.95.230.3
+  Dec 10 07:28:42 LabSZ sshd[24277]: Failed password for root from 112.95.230.3 port 47836 ssh2
+... 4 additional matches

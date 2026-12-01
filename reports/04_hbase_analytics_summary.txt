@@ -1,0 +1,283 @@
+stty: 'standard input': Inappropriate ioctl for device
+hbase:001:0> java_import 'org.apache.hadoop.hbase.client.Scan'
+=> [Java::OrgApacheHadoopHbaseClient::Scan]
+hbase:002:0> java_import 'org.apache.hadoop.hbase.util.Bytes'
+=> [Java::OrgApacheHadoopHbaseUtil::Bytes]
+hbase:003:0> 
+hbase:004:0> require 'fileutils'
+=> true
+hbase:005:0> 
+hbase:006:0> TABLE = 'ssh_logs'
+=> "ssh_logs"
+hbase:007:0> REPORT = 'reports/hbase_analytics_results.txt'
+=> "reports/hbase_analytics_results.txt"
+hbase:008:0> 
+hbase:009:0> FileUtils.mkdir_p('reports')
+=> ["reports"]
+hbase:010:0> 
+hbase:011:0> ref = get_table TABLE
+Took 0.0702 seconds
+=> Hbase::Table - ssh_logs
+hbase:012:0> table = ref.table
+=> #<Java::OrgApacheHadoopHbaseClient::HTable:0x36f497b1>
+hbase:013:0> 
+hbase:014:0> scan_obj = Scan.new
+=> #<Java::OrgApacheHadoopHbaseClient::Scan:0x21948bd1>
+hbase:015:0> scan_obj.setCaching(200)
+=> #<Java::OrgApacheHadoopHbaseClient::Scan:0x21948bd1>
+hbase:016:0> 
+hbase:017:0> scanner = table.getScanner(scan_obj)
+=> #<Java::OrgApacheHadoopHbaseClient::ClientSimpleScanner:0x31b7112d>
+hbase:018:0> records = []
+=> []
+hbase:019:0> 
+hbase:020:0> def cell(result, family, qualifier)
+  raw = result.getValue(
+hbase:022:2*     Bytes.toBytes(family),
+hbase:023:2*     Bytes.toBytes(qualifier)
+  )
+
+  raw.nil? ? nil : Bytes.toString(raw)
+end
+=> :cell
+hbase:028:0> 
+hbase:029:0> begin
+  iterator = scanner.iterator
+
+  while iterator.hasNext
+    result = iterator.next
+
+    records << {
+hbase:036:3*       :key => Bytes.toString(result.getRow),
+hbase:037:3*       :time => cell(result, 'event', 'timestamp'),
+hbase:038:3*       :message => cell(result, 'event', 'message'),
+hbase:039:3*       :status => cell(result, 'event', 'status'),
+hbase:040:3*       :ip => cell(result, 'source', 'ip'),
+hbase:041:3*       :user => cell(result, 'source', 'user'),
+hbase:042:3*       :repeat => cell(result, 'event', 'repeat_count')
+    }
+  end
+
+ensure
+hbase:047:1*   scanner.close
+  ref.close
+end
+hbase:050:0> 
+hbase:051:0> if records.size != 2000
+  abort("ERROR: HBase has #{records.size} rows; expected 2000")
+end
+hbase:054:0> 
+hbase:055:0> def section(out, number, question, matches, max_print = 12)
+  out.puts "\n#{'=' * 68}"
+  out.puts "Q#{number}: #{question}"
+  out.puts "COUNT: #{matches.size}"
+
+  matches.first(max_print).each do |r|
+hbase:061:2*     out.puts(
+hbase:062:3*       "#{r[:key]} | #{r[:time]} | #{r[:status]} | " \
+hbase:063:3*       "user=#{r[:user] || '-'} | ip=#{r[:ip] || '-'}"
+    )
+
+    out.puts "  #{r[:message]}"
+  end
+
+  if matches.size > max_print
+    out.puts "... #{matches.size - max_print} additional matches"
+  end
+
+  puts "Q#{number}: #{question} => #{matches.size} records"
+end
+=> :section
+hbase:075:0> 
+hbase:076:0> File.open(REPORT, 'w') do |out|
+hbase:077:1* 
+hbase:078:1*   out.puts "HBASE SSH ANALYTICS"
+  out.puts "Records read from HBase: #{records.size}"
+
+  # Q1: All log entries
+  section(out, 1, "All log entries", records, 3)
+
+  # Q2: Retrieve all columns for a particular Row Key
+  section(
+hbase:086:2*     out, 2, "Specific Row Key",
+hbase:087:2*     records.select { |r| r[:key] == '1210072752_000035' }
+  )
+
+  # Q3: Successful logins
+  section(
+hbase:092:2*     out, 3, "Successful logins",
+hbase:093:2*     records.select { |r| r[:status] == 'SUCCESS' }
+  )
+
+  # Q4: Wrong password failures
+  section(
+hbase:098:2*     out, 4, "Failed password log entries",
+hbase:099:2*     records.select { |r| r[:status] == 'FAILED_PASSWORD' },
+hbase:100:2*     15
+  )
+
+  # Q5: IP 187.141.143.180
+  section(
+hbase:105:2*     out, 5, "Events from IP 187.141.143.180",
+hbase:106:2*     records.select { |r| r[:ip] == '187.141.143.180' },
+hbase:107:2*     15
+  )
+
+  # Q6: Detect brute-force candidates targeting root
+  failures = records.select do |r|
+hbase:112:2*     r[:user] == 'root' &&
+hbase:113:2*     r[:status] == 'FAILED_PASSWORD' &&
+hbase:114:2*     !r[:ip].nil?
+  end
+
+  groups = Hash.new do |hash, key|
+hbase:118:2*     hash[key] = { :rows => 0, :attempts => 0 }
+  end
+
+  failures.each do |r|
+hbase:122:2*     key = r[:key]
+
+    # MMDDHH + 5-minute bucket
+    window = (
+hbase:126:3*       key[0, 6] +
+hbase:127:3*       '%02d' % ((key[6, 2].to_i / 5) * 5)
+    )
+
+    group = [r[:ip], window]
+
+    groups[group][:rows] += 1
+
+    repetitions = r[:repeat] ? r[:repeat].to_i : 1
+    groups[group][:attempts] += repetitions
+  end
+
+  suspicious = groups.select do |_, counts|
+hbase:139:2*     counts[:attempts] >= 5
+  end
+
+  suspicious = suspicious.sort_by do |_, counts|
+hbase:143:2*     -counts[:attempts]
+  end
+
+  out.puts "\n#{'=' * 68}"
+  out.puts "Q6: Brute-force candidates targeting root"
+  out.puts "Rule: >= 5 failed attempts per IP in a 5-minute bucket"
+  out.puts "Suspicious IP/time-window pairs: #{suspicious.size}"
+
+  suspicious.each do |(ip, window), counts|
+hbase:152:2*     out.puts(
+hbase:153:3*       "#{ip} | MMDDHHMM=#{window} | " \
+hbase:154:3*       "log_rows=#{counts[:rows]} | " \
+hbase:155:3*       "attempts=#{counts[:attempts]}"
+    )
+  end
+
+  puts "Q6: Brute-force candidates => #{suspicious.size} windows"
+
+  # Q7: Attempts associated with username guest
+  section(
+hbase:163:2*     out, 7, "Events associated with guest",
+hbase:164:2*     records.select { |r| r[:user] == 'guest' }
+  )
+
+  # Q8: Session openings for jmzhu
+  section(
+hbase:169:2*     out, 8, "Session openings for jmzhu",
+hbase:170:2*     records.select do |r|
+hbase:171:3*       r[:user] == 'jmzhu' && r[:status] == 'SESSION_OPENED'
+    end
+  )
+
+  # Q9: Entire user history for jmzhu
+  section(
+hbase:177:2*     out, 9, "Complete history for jmzhu",
+hbase:178:2*     records.select { |r| r[:user] == 'jmzhu' }
+  )
+
+  # Q10: All events in hour 09
+  section(
+hbase:183:2*     out, 10, "Events Dec 10 09:00-09:59",
+hbase:184:2*     records.select do |r|
+hbase:185:3*       r[:time] && r[:time].start_with?('Dec 10 09:')
+    end,
+hbase:187:2*     10
+  )
+
+  # Q11: All events in minute 09:32
+  section(
+hbase:192:2*     out, 11, "Events Dec 10 09:32",
+hbase:193:2*     records.select do |r|
+hbase:194:3*       r[:time] && r[:time].start_with?('Dec 10 09:32:')
+    end,
+hbase:196:2*     15
+  )
+
+  # Q12: Successful logins from 09:30 to 09:40
+  section(
+hbase:201:2*     out, 12, "Successful logins 09:30-09:40",
+hbase:202:2*     records.select do |r|
+hbase:203:3*       r[:status] == 'SUCCESS' &&
+hbase:204:3*       r[:key] >= '1210093000' &&
+hbase:205:3*       r[:key] < '1210094000'
+    end
+  )
+
+  # Q13: Failed root logins from 112.95.230.3
+  section(
+hbase:211:2*     out, 13, "Failed root logins from 112.95.230.3",
+hbase:212:2*     records.select do |r|
+hbase:213:3*       r[:status] == 'FAILED_PASSWORD' &&
+hbase:214:3*       r[:user] == 'root' &&
+hbase:215:3*       r[:ip] == '112.95.230.3'
+    end,
+hbase:217:2*     20
+  )
+
+end
+Q1: All log entries => 2000 records
+Q2: Specific Row Key => 1 records
+Q3: Successful logins => 1 records
+Q4: Failed password log entries => 520 records
+Q5: Events from IP 187.141.143.180 => 407 records
+Q6: Brute-force candidates => 9 windows
+Q7: Events associated with guest => 18 records
+Q8: Session openings for jmzhu => 0 records
+Q9: Complete history for jmzhu => 0 records
+Q10: Events Dec 10 09:00-09:59 => 676 records
+Q11: Events Dec 10 09:32 => 8 records
+Q12: Successful logins 09:30-09:40 => 1 records
+Q13: Failed root logins from 112.95.230.3 => 24 records
+hbase:221:0> 
+hbase:222:0> puts "\nAll 13 analyses completed."
+
+All 13 analyses completed.
+hbase:223:0> puts "Full report: #{REPORT}"
+Full report: reports/hbase_analytics_results.txt
+hbase:224:0> 
+stty: 'standard input': Inappropriate ioctl for device
+hbase:001:0> 
+hbase:002:0> 
+hbase:003:0> 
+hbase:004:0> 
+hbase:005:0> cd ~/cluster-ansible
+hbase:006:0/ 
+hbase:007:0/ echo "========== GENERATED REPORT FILES =========="
+hbase:008:0/ ls -lh reports/
+NoMethodError: undefined method `cd' for #<HBaseReceiver:0x7dd2a5f7>
+                  evaluate at (hbase):5
+                      eval at org/jruby/RubyKernel.java:1048
+                  evaluate at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb/workspace.rb:85
+                  evaluate at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb/context.rb:380
+                eval_input at uri:classloader:/irb/hirb.rb:127
+             signal_status at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb.rb:623
+                eval_input at uri:classloader:/irb/hirb.rb:124
+  each_top_level_statement at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb/ruby-lex.rb:246
+                      loop at org/jruby/RubyKernel.java:1442
+  each_top_level_statement at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb/ruby-lex.rb:232
+                     catch at org/jruby/RubyKernel.java:1189
+  each_top_level_statement at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb/ruby-lex.rb:231
+                eval_input at uri:classloader:/irb/hirb.rb:123
+                       run at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb.rb:428
+                     catch at org/jruby/RubyKernel.java:1189
+                       run at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb.rb:427
+                    <main> at classpath:/jar-bootstrap.rb:225

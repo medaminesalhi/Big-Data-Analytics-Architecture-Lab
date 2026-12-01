@@ -1,0 +1,161 @@
+stty: 'standard input': Inappropriate ioctl for device
+hbase:001:0> require 'json'
+=> false
+hbase:002:0> 
+hbase:003:0> java_import 'org.apache.hadoop.hbase.client.Put'
+=> [Java::OrgApacheHadoopHbaseClient::Put]
+hbase:004:0> java_import 'org.apache.hadoop.hbase.util.Bytes'
+=> [Java::OrgApacheHadoopHbaseUtil::Bytes]
+hbase:005:0> 
+hbase:006:0> input_file = 'data/processed/ssh_logs.jsonl'
+=> "data/processed/ssh_logs.jsonl"
+hbase:007:0> 
+hbase:008:0> abort("Missing file: #{input_file}") unless File.file?(input_file)
+hbase:009:0> 
+hbase:010:0> table_ref = get_table 'ssh_logs'
+Took 0.1332 seconds
+=> Hbase::Table - ssh_logs
+hbase:011:0> table = table_ref.table
+=> #<Java::OrgApacheHadoopHbaseClient::HTable:0x361c4981>
+hbase:012:0> 
+hbase:013:0> batch = java.util.ArrayList.new
+=> #<Java::JavaUtil::ArrayList:0x8aa1562>
+hbase:014:0> loaded = 0
+=> 0
+hbase:015:0> 
+hbase:016:0> begin
+  File.foreach(input_file) do |line|
+hbase:018:2*     next if line.strip.empty?
+
+    record = JSON.parse(line)
+
+    key = record.fetch('row_key')
+    event = record.fetch('event')
+    source = record.fetch('source')
+
+    mutation = Put.new(Bytes.toBytes(key))
+
+    {
+hbase:029:3*       'message' => event.fetch('message'),
+hbase:030:3*       'status' => event.fetch('status'),
+hbase:031:3*       'timestamp' => event.fetch('timestamp'),
+hbase:032:3*       'hostname' => event.fetch('hostname'),
+hbase:033:3*       'pid' => event.fetch('pid'),
+hbase:034:3*       'line_number' => event.fetch('line_number'),
+hbase:035:3*       'repeat_count' => event['repeat_count']
+    }.each do |qualifier, value|
+hbase:037:3* 
+hbase:038:3*       next if value.nil?
+
+      mutation.addColumn(
+hbase:041:4*         Bytes.toBytes('event'),
+hbase:042:4*         Bytes.toBytes(qualifier),
+hbase:043:4*         Bytes.toBytes(value.to_s)
+      )
+    end
+
+    {
+hbase:048:3*       'ip' => source['ip'],
+hbase:049:3*       'user' => source['user']
+    }.each do |qualifier, value|
+hbase:051:3* 
+hbase:052:3*       next if value.nil?
+
+      mutation.addColumn(
+hbase:055:4*         Bytes.toBytes('source'),
+hbase:056:4*         Bytes.toBytes(qualifier),
+hbase:057:4*         Bytes.toBytes(value.to_s)
+      )
+    end
+
+    batch.add(mutation)
+
+    if batch.size >= 100
+      table.put(batch)
+      loaded += batch.size
+      batch.clear
+      puts "Imported #{loaded} records"
+    end
+  end
+
+  if batch.size > 0
+    table.put(batch)
+    loaded += batch.size
+    batch.clear
+  end
+
+  puts "IMPORT COMPLETE: #{loaded} records written"
+
+ensure
+hbase:080:1*   table_ref.close
+end
+Imported 100 records
+Imported 200 records
+Imported 300 records
+Imported 400 records
+Imported 500 records
+Imported 600 records
+Imported 700 records
+Imported 800 records
+Imported 900 records
+Imported 1000 records
+Imported 1100 records
+Imported 1200 records
+Imported 1300 records
+Imported 1400 records
+Imported 1500 records
+Imported 1600 records
+Imported 1700 records
+Imported 1800 records
+Imported 1900 records
+Imported 2000 records
+IMPORT COMPLETE: 2000 records written
+hbase:082:0> 
+hbase:083:0> raise "Expected 2000, got #{loaded}" unless loaded == 2000
+hbase:084:0> 
+stty: 'standard input': Inappropriate ioctl for device
+hbase:001:0> cd ~/cluster-ansible
+hbase:002:0/ 
+hbase:003:0/ cat > scripts/hbase_verify.rb <<'RUBY'
+hbase:004:0' puts "\n========== CLUSTER STATUS =========="
+hbase:005:0' status 'simple'
+hbase:006:0' 
+hbase:007:0' puts "\n========== TABLE STRUCTURE =========="
+hbase:008:0' describe 'ssh_logs'
+hbase:009:0' 
+hbase:010:0' puts "\n========== TOTAL ROWS =========="
+hbase:011:0' count 'ssh_logs', INTERVAL => 10000
+hbase:012:0' 
+hbase:013:0' puts "\n========== FIRST FIVE ROWS =========="
+hbase:014:0' scan 'ssh_logs', {
+hbase:015:0'   COLUMNS => [
+hbase:016:0'     'event:status',
+hbase:017:0'     'event:timestamp',
+hbase:018:0'     'source:ip',
+hbase:019:0'     'source:user'
+hbase:020:0'   ],
+hbase:021:0'   LIMIT => 5
+hbase:022:0' }
+hbase:023:0' 
+hbase:024:0' puts "\n========== SPECIFIC ROW =========="
+hbase:025:0' get 'ssh_logs', '1210072752_000035'
+hbase:026:0' RUBY
+SyntaxError: (hbase):3: unknown regexp options - hba
+cat > scripts/hbase_verify.rb <<'RUBY'
+                  ^
+                      eval at org/jruby/RubyKernel.java:1048
+                  evaluate at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb/workspace.rb:85
+                  evaluate at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb/context.rb:380
+                eval_input at uri:classloader:/irb/hirb.rb:127
+             signal_status at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb.rb:623
+                eval_input at uri:classloader:/irb/hirb.rb:124
+  each_top_level_statement at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb/ruby-lex.rb:246
+                      loop at org/jruby/RubyKernel.java:1442
+  each_top_level_statement at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb/ruby-lex.rb:232
+                     catch at org/jruby/RubyKernel.java:1189
+  each_top_level_statement at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb/ruby-lex.rb:231
+                eval_input at uri:classloader:/irb/hirb.rb:123
+                       run at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb.rb:428
+                     catch at org/jruby/RubyKernel.java:1189
+                       run at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb.rb:427
+                    <main> at classpath:/jar-bootstrap.rb:225

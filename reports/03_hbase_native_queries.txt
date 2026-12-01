@@ -1,0 +1,156 @@
+stty: 'standard input': Inappropriate ioctl for device
+hbase:001:0> puts "\n=== Q1 - COUNT ALL LOG ENTRIES ==="
+
+=== Q1 - COUNT ALL LOG ENTRIES ===
+hbase:002:0> count 'ssh_logs', INTERVAL => 10000
+2000 row(s)
+Took 4.3878 seconds
+=> 2000
+hbase:003:0> 
+hbase:004:0> puts "\n=== Q2 - GET ALL COLUMNS OF ONE ROW ==="
+
+=== Q2 - GET ALL COLUMNS OF ONE ROW ===
+hbase:005:0> get 'ssh_logs', '1210072752_000035'
+COLUMN  CELL
+ event:hostname timestamp=2026-12-01T22:13:02.405, value=LabSZ
+ event:line_number timestamp=2026-12-01T22:13:02.405, value=35
+ event:message timestamp=2026-12-01T22:13:02.405, value=Dec 10 07:27:52 LabSZ sshd[24235]: Failed password for root from 112.95.230.3 port 45378 ssh2
+ event:pid timestamp=2026-12-01T22:13:02.405, value=24235
+ event:status timestamp=2026-12-01T22:13:02.405, value=FAILED_PASSWORD
+ event:timestamp timestamp=2026-12-01T22:13:02.405, value=Dec 10 07:27:52
+ source:ip timestamp=2026-12-01T22:13:02.405, value=112.95.230.3
+ source:user timestamp=2026-12-01T22:13:02.405, value=root
+1 row(s)
+Took 0.2801 seconds
+hbase:006:0> 
+hbase:007:0> puts "\n=== Q3 - SUCCESSFUL LOGINS ==="
+
+=== Q3 - SUCCESSFUL LOGINS ===
+hbase:008:0> count 'ssh_logs', FILTER =>
+hbase:009:0*   "SingleColumnValueFilter('event','status',=,'binary:SUCCESS',true,true)"
+0 row(s)
+Took 1.1368 seconds
+=> 0
+hbase:010:0> 
+hbase:011:0> scan 'ssh_logs', {
+hbase:012:1*   FILTER => "SingleColumnValueFilter('event','status',=,'binary:SUCCESS',true,true)",
+hbase:013:1*   COLUMNS => ['event:status','source:ip','source:user'],
+hbase:014:1*   LIMIT => 5
+}
+ROW  COLUMN+CELL
+ 1210093220_000956 column=event:status, timestamp=2026-12-01T22:13:05.657, value=SUCCESS
+ 1210093220_000956 column=source:ip, timestamp=2026-12-01T22:13:05.657, value=119.137.62.142
+ 1210093220_000956 column=source:user, timestamp=2026-12-01T22:13:05.657, value=fztu
+1 row(s)
+Took 1.9928 seconds
+hbase:016:0> 
+hbase:017:0> puts "\n=== Q4 - WRONG PASSWORD FAILURES ==="
+
+=== Q4 - WRONG PASSWORD FAILURES ===
+hbase:018:0> count 'ssh_logs', FILTER =>
+hbase:019:0*   "SingleColumnValueFilter('event','status',=,'binary:FAILED_PASSWORD',true,true)"
+0 row(s)
+Took 1.5338 seconds
+=> 0
+hbase:020:0> 
+hbase:021:0> puts "\n=== Q5 - IP 187.141.143.180 ==="
+
+=== Q5 - IP 187.141.143.180 ===
+hbase:022:0> count 'ssh_logs', FILTER =>
+hbase:023:0*   "SingleColumnValueFilter('source','ip',=,'binary:187.141.143.180',true,true)"
+407 row(s)
+Took 0.9662 seconds
+=> 407
+hbase:024:0> 
+hbase:025:0> puts "\n=== Q7 - GUEST USERNAME ==="
+
+=== Q7 - GUEST USERNAME ===
+hbase:026:0> count 'ssh_logs', FILTER =>
+hbase:027:0*   "SingleColumnValueFilter('source','user',=,'binary:guest',true,true)"
+0 row(s)
+Took 0.8394 seconds
+=> 0
+hbase:028:0> 
+hbase:029:0> puts "\n=== Q8 - JMZHU SESSION OPENINGS ==="
+
+=== Q8 - JMZHU SESSION OPENINGS ===
+hbase:030:0> count 'ssh_logs', FILTER =>
+hbase:031:0*   "SingleColumnValueFilter('source','user',=,'binary:jmzhu',true,true) AND SingleColumnValueFilter('event','status',=,'binary:SESSION_OPENED',true,true)"
+0 row(s)
+Took 0.5348 seconds
+=> 0
+hbase:032:0> 
+hbase:033:0> puts "\n=== Q9 - COMPLETE JMZHU HISTORY ==="
+
+=== Q9 - COMPLETE JMZHU HISTORY ===
+hbase:034:0> count 'ssh_logs', FILTER =>
+hbase:035:0*   "SingleColumnValueFilter('source','user',=,'binary:jmzhu',true,true)"
+0 row(s)
+Took 0.6878 seconds
+=> 0
+hbase:036:0> 
+hbase:037:0> puts "\n=== Q10 - EVENTS DURING HOUR 09 ==="
+
+=== Q10 - EVENTS DURING HOUR 09 ===
+hbase:038:0> count 'ssh_logs',
+hbase:039:0*   STARTROW => '1210090000',
+hbase:040:0*   STOPROW => '1210100000'
+676 row(s)
+Took 0.3158 seconds
+=> 676
+hbase:041:0> 
+hbase:042:0> puts "\n=== Q11 - EVENTS DURING MINUTE 09:32 ==="
+
+=== Q11 - EVENTS DURING MINUTE 09:32 ===
+hbase:043:0> count 'ssh_logs',
+hbase:044:0*   STARTROW => '1210093200',
+hbase:045:0*   STOPROW => '1210093300'
+8 row(s)
+Took 0.0176 seconds
+=> 8
+hbase:046:0> 
+hbase:047:0> puts "\n=== Q12 - SUCCESSFUL LOGINS 09:30 TO 09:40 ==="
+
+=== Q12 - SUCCESSFUL LOGINS 09:30 TO 09:40 ===
+hbase:048:0> count 'ssh_logs',
+hbase:049:0*   STARTROW => '1210093000',
+hbase:050:0*   STOPROW => '1210094000',
+hbase:051:0*   FILTER => "SingleColumnValueFilter('event','status',=,'binary:SUCCESS',true,true)"
+0 row(s)
+Took 0.0683 seconds
+=> 0
+hbase:052:0> 
+hbase:053:0> puts "\n=== Q13 - FAILED ROOT LOGINS FROM 112.95.230.3 ==="
+
+=== Q13 - FAILED ROOT LOGINS FROM 112.95.230.3 ===
+hbase:054:0> count 'ssh_logs', FILTER =>
+hbase:055:0*   "SingleColumnValueFilter('event','status',=,'binary:FAILED_PASSWORD',true,true) AND SingleColumnValueFilter('source','user',=,'binary:root',true,true) AND SingleColumnValueFilter('source','ip',=,'binary:112.95.230.3',true,true)"
+0 row(s)
+Took 0.6339 seconds
+=> 0
+hbase:056:0> 
+stty: 'standard input': Inappropriate ioctl for device
+hbase:001:0> 
+hbase:002:0> 
+hbase:003:0> 
+hbase:004:0> /opt/hbase/bin/hbase shell -n scripts/hbase_native_queries.rb \
+hbase:005:0*   2>&1 | tee reports/03_hbase_native_queries.txt
+SyntaxError: (hbase):4: unknown regexp options - hba
+/opt/hbase/bin/hbase shell -n scripts/hbase_native_queries.rb \
+         ^
+                      eval at org/jruby/RubyKernel.java:1048
+                  evaluate at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb/workspace.rb:85
+                  evaluate at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb/context.rb:380
+                eval_input at uri:classloader:/irb/hirb.rb:127
+             signal_status at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb.rb:623
+                eval_input at uri:classloader:/irb/hirb.rb:124
+  each_top_level_statement at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb/ruby-lex.rb:246
+                      loop at org/jruby/RubyKernel.java:1442
+  each_top_level_statement at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb/ruby-lex.rb:232
+                     catch at org/jruby/RubyKernel.java:1189
+  each_top_level_statement at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb/ruby-lex.rb:231
+                eval_input at uri:classloader:/irb/hirb.rb:123
+                       run at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb.rb:428
+                     catch at org/jruby/RubyKernel.java:1189
+                       run at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb.rb:427
+                    <main> at classpath:/jar-bootstrap.rb:225
