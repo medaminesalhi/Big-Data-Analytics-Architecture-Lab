@@ -1,0 +1,15 @@
+cache/
+evidence/*
+!evidence/.gitkeep
+janusgraph-evidence-*.tar.gz
+__pycache__/
+
+cache/
+evidence/
+report/
+*.bak
+*.pdf
+*.zip
+*.tar.gz
+__pycache__/
+*.pyc

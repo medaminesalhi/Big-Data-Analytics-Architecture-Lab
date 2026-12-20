@@ -1,0 +1,15 @@
+host: 127.0.0.1
+port: 8182
+evaluationTimeout: 60000
+channelizer: org.apache.tinkerpop.gremlin.server.channel.WsAndHttpChannelizer
+graphManager: org.janusgraph.graphdb.management.JanusGraphManager
+graphs: { graph: /etc/janusgraph-tp/janusgraph.properties }
+scriptEngines:
+  gremlin-groovy:
+    plugins:
+      org.janusgraph.graphdb.tinkerpop.plugin.JanusGraphGremlinPlugin: {}
+      org.apache.tinkerpop.gremlin.server.jsr223.GremlinServerGremlinPlugin: {}
+      org.apache.tinkerpop.gremlin.jsr223.ScriptFileGremlinPlugin: {files: [/etc/janusgraph-tp/init.groovy]}
+serializers:
+  - {className: org.apache.tinkerpop.gremlin.util.ser.GraphSONMessageSerializerV3, config: {ioRegistries: [org.janusgraph.graphdb.tinkerpop.JanusGraphIoRegistry]}}
+  - {className: org.apache.tinkerpop.gremlin.util.ser.GraphBinaryMessageSerializerV1, config: {ioRegistries: [org.janusgraph.graphdb.tinkerpop.JanusGraphIoRegistry]}}

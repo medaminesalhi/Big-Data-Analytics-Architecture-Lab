@@ -1,0 +1,4 @@
+-Xms256m
+-Xmx768m
+-XX:+UseG1GC
+-Dgremlin.io.kryoShimService=org.janusgraph.hadoop.serialize.JanusGraphKryoShimService

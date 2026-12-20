@@ -1,0 +1,19 @@
+[Unit]
+Description=JanusGraph TP (existing distributed HBase)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=vagrant
+Group=vagrant
+WorkingDirectory=/opt/janusgraph-tp
+Environment=JAVA_HOME=/usr/lib/jvm/java-11-openjdk-amd64
+Environment=JAVA_OPTIONS_FILE=/etc/janusgraph-tp/jvm.options
+ExecStart=/opt/janusgraph-tp/bin/janusgraph-server.sh console /etc/janusgraph-tp/server.yaml
+Restart=on-failure
+RestartSec=15
+TimeoutStopSec=60
+
+[Install]
+WantedBy=multi-user.target

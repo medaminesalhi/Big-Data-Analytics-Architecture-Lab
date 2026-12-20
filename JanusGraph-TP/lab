@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+cd "$(dirname "$(readlink -f "$0")")"
+ROOT=$PWD
+mkdir -p evidence
+export JAVA_HOME=/usr/lib/jvm/java-11-openjdk-amd64 HADOOP_CONF_DIR=/opt/hadoop/etc/hadoop HBASE_CONF_DIR=/opt/hbase/conf
+stamp=$(date +%Y%m%d-%H%M%S)
+log(){ echo "[$(date -Is)] $*"; }
+master_only(){ [[ $(hostname -s) == master && $(id -un) == vagrant ]] || { echo 'Run as vagrant on VM master (not as root).'; exit 1; }; }
+hbase_shell(){ timeout 120 /opt/hbase/bin/hbase shell -n; }
+ready(){ python3 scripts/gremlin.py wait; }
+diagnose(){
+  local dest="evidence/diagnostic-$stamp.txt"
+  { bash scripts/node-diagnostic.sh; for ip in 192.168.56.11 192.168.56.12; do
+      echo "=== SSH $ip ==="
+      ssh -o BatchMode=yes -o ConnectTimeout=6 -o StrictHostKeyChecking=yes -i "$HOME/.ssh/id_rsa" "vagrant@$ip" 'bash -s' < scripts/node-diagnostic.sh || echo "SSH failed for $ip; inspect key/known_hosts."; done; } 2>&1 | tee "$dest"
+  echo "Saved: $dest"
+}
+install_tp(){
+  local version=1.0.1 archive="janusgraph-1.0.1.zip" target=/opt/janusgraph-tp-1.0.1
+  python3 scripts/preflight.py
+  local status
+  status=$(printf "status 'simple'\nexit\n" | hbase_shell 2>&1); echo "$status"
+  grep -Eiq '2 live servers|[2-9][0-9]* live servers' <<<"$status" || { echo 'HBase does not report at least 2 active RegionServers. Run diagnose.'; return 1; }
+  if ss -H -lnt 'sport = :8182' | grep -q . && ! systemctl is-active --quiet janusgraph-tp; then echo 'Port 8182 occupied by another service'; return 1; fi
+  if [[ -e /opt/janusgraph-tp || -L /opt/janusgraph-tp ]]; then [[ $(readlink -f /opt/janusgraph-tp) == "$target" && -f "$target/.tp-managed" ]] || { echo 'Unmanaged installation at /opt/janusgraph-tp; refusing to overwrite'; return 1; }; fi
+  if [[ -e "$target" && ! -f "$target/.tp-managed" ]]; then echo "Unmanaged installation at $target"; return 1; fi
+  sudo -v
+  for tool in curl unzip; do if ! command -v "$tool" >/dev/null; then sudo apt-get update; sudo apt-get install -y "$tool"; fi; done
+  if [[ ! -f "$target/.tp-managed" ]]; then
+    mkdir -p cache
+    if [[ ! -f cache/$archive ]]; then
+      curl --fail --location --retry 3 --connect-timeout 15 -o "cache/$archive.part" "https://github.com/JanusGraph/janusgraph/releases/download/v$version/$archive"
+      mv "cache/$archive.part" "cache/$archive"
+    fi
+    unzip -tq "cache/$archive"
+    sha256sum "cache/$archive"
+    tmp=$(mktemp -d); unzip -q "cache/$archive" -d "$tmp"
+    dist=$(find "$tmp" -maxdepth 3 -type f -path '*/bin/janusgraph-server.sh' -print -quit); [[ -n "$dist" ]] || { echo 'Invalid distribution'; return 1; }
+    dist=$(dirname "$(dirname "$dist")")
+    find "$dist/lib" -name 'janusgraph-hbase-*.jar' | grep -q . || { echo 'HBase module missing from archive'; return 1; }
+    sudo mv "$dist" "$target"; sudo touch "$target/.tp-managed"; rm -rf "$tmp"
+  fi
+  sudo ln -sfn "$target" /opt/janusgraph-tp
+  sudo install -d -m 0755 /etc/janusgraph-tp
+  if [[ -f /etc/janusgraph-tp/server.yaml ]]; then sudo cp -a /etc/janusgraph-tp "/etc/janusgraph-tp.backup-$stamp"; fi
+  for f in janusgraph.properties server.yaml init.groovy jvm.options; do sudo install -m 0644 "config/$f" "/etc/janusgraph-tp/$f"; done
+  sudo install -d -o vagrant -g vagrant "$target/logs" "$target/run"
+  sudo chmod +x "$target/bin/janusgraph-server.sh" "$target/bin/gremlin.sh"
+  sudo install -m 0644 config/janusgraph-tp.service /etc/systemd/system/janusgraph-tp.service
+  sudo systemctl daemon-reload
+  sudo systemctl restart janusgraph-tp
+  ready
+  systemctl --no-pager status janusgraph-tp
+  log 'Installation complete. Service not enabled at boot by default (HBase must be ready first).'
+}
+verify(){ python3 scripts/gremlin.py verify; }
+test_tp(){ ready; python3 scripts/gremlin.py seed; verify; printf "describe 'janusgraph_tp'\nscan 'janusgraph_tp', {LIMIT => 2}\nexit\n" | hbase_shell; }
+persistence(){ ready; verify; sudo systemctl restart janusgraph-tp; ready; verify; log 'PASS: graph remains after restarting JanusGraph only; no seed after restart.'; }
+evidence(){
+  local dest="evidence/final-$stamp"; mkdir -p "$dest"
+  date -Is > "$dest/date.txt"
+  cp /etc/janusgraph-tp/{janusgraph.properties,server.yaml,init.groovy,jvm.options} "$dest/"
+  cp /etc/systemd/system/janusgraph-tp.service "$dest/"
+  cp /opt/hbase/conf/hbase-site.xml "$dest/"
+  systemctl --no-pager status janusgraph-tp > "$dest/service.txt" || true
+  sudo journalctl -u janusgraph-tp --no-pager -n 150 > "$dest/journal.txt"
+  verify | tee "$dest/gremlin.txt"
+  printf "status 'detailed'\nlist\ndescribe 'janusgraph_tp'\nscan 'janusgraph_tp', {LIMIT => 2}\nexit\n" | hbase_shell 2>&1 | tee "$dest/hbase.txt"
+  diagnose
+  tar -czf "janusgraph-evidence-$stamp.tar.gz" evidence
+  echo "Evidence: $ROOT/janusgraph-evidence-$stamp.tar.gz"
+}
+master_only
+case "${1:-help}" in
+  diagnose) diagnose;;
+  install) install_tp 2>&1 | tee "evidence/install-$stamp.txt";;
+  test) test_tp 2>&1 | tee "evidence/test-$stamp.txt";;
+  persistence) persistence 2>&1 | tee "evidence/persistence-$stamp.txt";;
+  evidence) evidence;;
+  query) shift; python3 scripts/gremlin.py query "$*";;
+  status) systemctl --no-pager status janusgraph-tp; verify;;
+  stop) sudo systemctl stop janusgraph-tp;;
+  start) sudo systemctl start janusgraph-tp; ready;;
+  logs) sudo journalctl -u janusgraph-tp -n 150 --no-pager;;
+  *) echo 'Usage: ./lab {diagnose|install|test|persistence|evidence|query|status|start|stop|logs}';;
+esac
