@@ -366,3 +366,99 @@ Les services Hive écoutent respectivement sur **9083** (Metastore) et **10000**
 *Un projet d'expérimentation autour des architectures analytiques, du stockage distribué et de l'automatisation DevOps.*
 
 </div>
+
+---
+
+## JanusGraph — Distributed Graph Database
+
+Integration of JanusGraph with the existing distributed
+HBase cluster for persistent graph storage and traversal.
+
+### Architecture
+
+```mermaid
+flowchart TD
+    Client[Gremlin Client] --> JG[JanusGraph 1.0.1]
+    JG --> ZK[ZooKeeper Quorum]
+    JG --> HB[Distributed HBase]
+    ZK --> HB
+    HB --> W1[Worker 1 - RegionServer]
+    HB --> W2[Worker 2 - RegionServer]
+    W1 --> HDFS[Distributed HDFS]
+    W2 --> HDFS
+```
+
+### Technology Stack
+
+| Technology | Version |
+|---|---|
+| JanusGraph | 1.0.1 |
+| Apache TinkerPop | 3.7.3 |
+| Apache HBase | 2.5.16 |
+| Apache Hadoop | 3.4.3 |
+| Apache ZooKeeper | 3.8.7 |
+| Java | 11 |
+
+### Features
+
+- Automated installation and configuration.
+- Integration with the existing HBase cluster.
+- Dedicated HBase table for graph storage.
+- Gremlin Server managed by systemd.
+- Infrastructure health checks.
+- Automated graph creation and validation.
+- Persistence testing after service restart.
+- Automated collection of technical evidence.
+
+### Deployment
+
+From the master node, with HDFS, ZooKeeper and HBase running:
+
+```bash
+cd ~/cluster-ansible/JanusGraph-TP
+
+chmod +x lab
+
+./lab diagnose
+./lab install
+./lab test
+./lab persistence
+```
+
+### Validated Results
+
+| Test | Result |
+|---|---|
+| HBase integration | PASS |
+| Gremlin Server startup | PASS |
+| Vertex creation | 5 vertices |
+| Edge creation | 6 edges |
+| Direct graph traversal | PASS |
+| Two-hop graph traversal | PASS |
+
+### Graph Model
+
+```mermaid
+flowchart LR
+    Alice -->|knows| Bob
+    Bob -->|knows| Carol
+    Alice -->|studies| HBase
+    Alice -->|studies| JanusGraph
+    Bob -->|studies| HBase
+    Carol -->|studies| JanusGraph
+```
+
+### Project Structure
+
+```text
+JanusGraph-TP/
+├── config/
+├── scripts/
+├── lab
+├── .gitignore
+└── README.md
+```
+
+See the [JanusGraph documentation](JanusGraph-TP/README.md)
+for detailed deployment instructions.
+
